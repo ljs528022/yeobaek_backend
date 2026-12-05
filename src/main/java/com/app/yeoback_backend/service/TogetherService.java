@@ -74,6 +74,26 @@ public class TogetherService {
         return togetherDAO.findAll(viewerId);
     }
 
+    // 지도 화면: 보이는 영역 안의 모임 (남서 · 북동 모서리)
+    private static final int MAP_LIMIT = 200;
+    private static final double MAX_SPAN_DEG = 10; // 이보다 넓은 영역은 한 번에 보지 않는다 (나라 하나 정도)
+
+    public List<TogetherDTO> getInBounds(Long viewerId, double swLat, double swLng, double neLat, double neLng) {
+        boolean valid = Double.isFinite(swLat) && Double.isFinite(swLng) && Double.isFinite(neLat) && Double.isFinite(neLng)
+                && Math.abs(swLat) <= 90 && Math.abs(neLat) <= 90 && Math.abs(swLng) <= 180 && Math.abs(neLng) <= 180
+                && swLat <= neLat && swLng <= neLng;
+        if (!valid) throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_bounds", "지도 영역이 올바르지 않아요.");
+        if (neLat - swLat > MAX_SPAN_DEG || neLng - swLng > MAX_SPAN_DEG) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "too_wide", "지도를 조금 더 확대해 주세요.");
+        }
+        return togetherDAO.findInBounds(viewerId, swLat, swLng, neLat, neLng, MAP_LIMIT);
+    }
+
+    // 장소를 지도에서 고르지 않은 모임 (지도에 찍을 수 없어 목록에서 따로 보여 준다)
+    public List<TogetherDTO> getWithoutPlace(Long viewerId) {
+        return togetherDAO.findWithoutPlace(viewerId, MAP_LIMIT);
+    }
+
     // 모임 고치기 (모임장만)
     @LogStatus
     public void modify(TogetherDTO togetherDTO, Long memberId) {

@@ -49,6 +49,7 @@ create table tbl_place (
                            created_datetime timestamp default now(),
                            updated_datetime timestamp default now()
 );
+create index idx_place_lat_lng on tbl_place (place_lat, place_lng); -- 지도 영역 안 모임 찾기 (인연 화면)
 
 -- 이미지 파일
 create table tbl_file (

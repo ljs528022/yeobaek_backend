@@ -29,6 +29,8 @@ public class PlaceService {
         place.setKakaoPlaceId(blankToNull(place.getKakaoPlaceId()));
 
         if (isEmptyOrTooLong(place.getPlaceName())) throw invalid("장소 이름을 확인해 주세요.");
+        // tbl_place.place_address 는 비울 수 없어서, 주소를 못 받은 곳은 이름으로 채운다
+        if (place.getPlaceAddress() == null || place.getPlaceAddress().isBlank()) place.setPlaceAddress(place.getPlaceName());
         if (place.getPlaceAddress() != null && place.getPlaceAddress().length() > 255) throw invalid("장소 주소가 너무 길어요.");
         if (outOfRange(place.getPlaceLat(), 90) || outOfRange(place.getPlaceLng(), 180)) throw invalid("장소 좌표가 올바르지 않아요.");
         if (tooLong(place.getGooglePlaceId()) || tooLong(place.getKakaoPlaceId())) throw invalid("장소 번호가 너무 길어요.");
